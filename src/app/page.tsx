@@ -25,7 +25,6 @@ type ChatMessage = {
 
 export default function TotonouWorkoutApp() {
   const [activeTab, setActiveTab] = useState<"condition" | "myset" | "calendar">("condition");
-  const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [condition, setCondition] = useState<Condition>({
     sleep: 3,
     joint: 4,
@@ -100,27 +99,27 @@ export default function TotonouWorkoutApp() {
     if (condition.joint <= 2) {
       return {
         label: "関節ケア優先モード",
-        text: "関節に違和感があります。今日は重量を約7割に落とし、痛みのない可動域で丁寧にととのえましょう。",
+        text: "関節が少し痛いですか？今日はどんな選択がしっくりきますか？ ①重量を約7割に落として痛みのない可動域を探る、②違和感のある種目をパスする、③完全休養にする。まずは1セット目の感覚を確かめてみてください。",
         ratio: 0.7,
       };
     }
     if (avgScore >= 4.2) {
       return {
         label: "クリア・好調モード",
-        text: "心身ともにととのっています。いつものマイセットを美しいフォームでやり切りましょう。",
+        text: "心身のバランスがととのっています。今日の体の軽さをどう活かしますか？ ①いつものマイセットを丁寧なフォームで味わう、②メイン種目の1セット目だけ少し挑戦してみる。今の呼吸や張り感と相談して選んでみましょう。",
         ratio: 1.0,
       };
     }
     if (avgScore >= 2.8) {
       return {
         label: "バランス調整モード",
-        text: "まずまずの状態です。無理に重量を追わず、8〜9割の負荷で「自分との約束」を果たしましょう。",
+        text: "まずまずのコンディションです。今の自分に合う進め方はどれでしょう？ ①8〜9割の負荷で無理なくこなす、②メイン種目だけ集中して後半は軽めにする。1セットごとの体の反応を見ながら選んでみてください。",
         ratio: 0.85,
       };
     }
     return {
       label: "リカバリー重視モード",
-      text: "疲労が溜まっています。今日は軽めの重量（7割）で血流を促し、ジムに来た自分を褒めて終えましょう。",
+      text: "疲労や睡眠のサインが出ています。今の体が求めているのはどれに近いですか？ ①軽めの重量（7割）で血流だけ促す、②種目を減らして早めに切り上げる、③今日は休養にする。今の感覚を一番大切にしてください。",
       ratio: 0.7,
     };
   };
@@ -208,23 +207,23 @@ export default function TotonouWorkoutApp() {
       let reply = "";
 
       if (userMsg.includes("なぜ") || userMsg.includes("理由") || (userMsg.includes("どう") && prevAiMsg.includes("調整"))) {
-        reply = `今回のスコアでは特に「${
+        reply = `今回の入力では特に「${
           condition.joint <= 3 ? "関節の快適さ" : condition.sleep <= 3 ? "昨日の睡眠" : "疲労感"
-        }」が控えめなため、高重量でのフォーム崩れを防ぐ狙いがあります。まずは${firstExercise}の1セット目の感触を見てから決めても大丈夫ですよ。`;
+        }」が控えめに出ています。高重量で無意識に力むのを避けるため、まずは「①${firstExercise}を軽めの重量で1セット試してから判断する」「②今日は負荷を下げてフォーム確認に徹する」のどちらが今の感覚に近いですか？`;
       } else if (userMsg.includes("いける") || userMsg.includes("上げ") || userMsg.includes("重く") || userMsg.includes("調子いい")) {
-        reply = `いいですね！その感覚があるなら、${firstExercise}は通常重量（100%）でしっかり刺激を入れつつ、後半の${secondExercise}以降で余力を残す「メリハリ配分」にしてみましょう。`;
+        reply = `体の動きが良さそうですね！今の感覚に合わせて2つの選択肢があります。①「${firstExercise}」は通常重量（100%）でしっかり味わい、後半の「${secondExercise}」以降は余力を残すメリハリ配分にする、②全種目ともフォームの丁寧さを優先して100%で通す。どちらがしっくりきますか？`;
       } else if (userMsg.includes("肩") || userMsg.includes("腰") || userMsg.includes("膝") || userMsg.includes("痛")) {
         const target = mysets.find((m) =>
           (userMsg.includes("肩") && (m.name.includes("プレス") || m.name.includes("懸垂"))) ||
           ((userMsg.includes("腰") || userMsg.includes("膝")) && (m.name.includes("スクワット") || m.name.includes("デッド") || m.name.includes("RDL")))
         );
         reply = target
-          ? `違和感があるなら、今日の「${target.name}」は思い切ってパスするか、可動域を浅くして軽めに流しましょう。他の種目だけでも十分約束は果たせます。`
-          : `違和感がある部位に負荷が逃げるのを防ぐため、今日は種目数を2つに絞り、丁寧なネガティブ動作（下ろす動き）だけでととのえましょう。`;
+          ? `違和感がある部位を無理に動かす必要はありません。「①今日の『${target.name}』はパスして他の種目だけ行う」「②重量を半分以下に落とし、痛みの出ない浅い可動域で様子を見る」「③今日はトレーニング自体を休む」のどれが一番安心できますか？`
+          : `違和感がある部位に負荷が逃げていないか、ゆっくり確かめる日にしてもいいですね。「①種目数を2つに絞って軽い重量で動きを確かめる」「②違和感が出たらその時点で切り上げる前提で始める」のどちらにしますか？`;
       } else if (userMsg.includes("時間") || userMsg.includes("短") || userMsg.includes("サクッと")) {
-        reply = `時短モードですね！今日は「${firstExercise}」と「${secondExercise}」の2種目だけに絞り、セット数を各2セットに減らして25分で綺麗に切り上げましょう。`;
+        reply = `限られた時間の中でどう過ごしたいかで選べます。「①『${firstExercise}』と『${secondExercise}』の2種目に絞って集中する」「②全種目を1〜2セットずつにして全体の感覚を確かめる」。今日の気分に合うのはどちらでしょう？`;
       } else {
-        reply = `「${userMsg}」ですね。今のマイセット（${mysets.length}種目）をベースにするなら、最初の「${firstExercise}」を一番集中して行い、残りは体調に合わせてセット数を1つ減らす調整が今のコンディション（平均${avgScore.toFixed(1)}）に一番合っています。`;
+        reply = `「${userMsg}」という感覚ですね。今のマイセット（${mysets.length}種目）をベースにするなら、「①最初の『${firstExercise}』だけ集中して行い、2種目目以降は体の反応を見て決める」「②全体的にセット数を1つ減らして余力を残す」という選択肢があります。今の体にはどちらが合いそうですか？`;
       }
 
       setMessages((prev) => [...prev, { role: "ai", text: reply }]);
@@ -350,53 +349,48 @@ export default function TotonouWorkoutApp() {
             </div>
 
             <div className="bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgb(14,165,233,0.05)] border border-sky-100">
-              <button
-                onClick={() => setIsSliderOpen(!isSliderOpen)}
-                className="w-full flex justify-between items-center text-sm font-bold text-slate-700"
-              >
-                <span>今日の体調を入力・調整する</span>
-                <span className="text-xs font-semibold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">
-                  {isSliderOpen ? "閉じる ▲" : "開く ▼"}
+              <div className="flex justify-between items-center text-sm font-bold text-slate-700">
+                <span>今の体の感覚を確かめる</span>
+                <span className="text-[11px] font-medium text-slate-400">
+                  スライダーで調整
                 </span>
-              </button>
+              </div>
 
-              {isSliderOpen && (
-                <div className="space-y-5 mt-5 pt-5 border-t border-sky-100">
-                  {[
-                    { key: "sleep", label: "昨日の睡眠", low: "寝不足", high: "熟睡" },
-                    { key: "joint", label: "関節の怪我・違和感", low: "痛みあり", high: "快適" },
-                    { key: "focus", label: "疲労感・集中力", low: "疲労大", high: "冴えている" },
-                    { key: "nutrition", label: "栄養状態", low: "不足気味", high: "十分" },
-                  ].map((item) => {
-                    const val = condition[item.key as keyof Condition];
-                    return (
-                      <div key={item.key} className="space-y-2">
-                        <div className="flex justify-between items-center text-sm">
-                          <span className="font-semibold text-slate-700">{item.label}</span>
-                          <span className="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full">
-                            {val} / 5
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={1}
-                          max={5}
-                          step={1}
-                          value={val}
-                          onChange={(e) =>
-                            setCondition({ ...condition, [item.key]: Number(e.target.value) })
-                          }
-                          className="w-full h-2.5 bg-sky-100 rounded-full appearance-none cursor-pointer accent-sky-500"
-                        />
-                        <div className="flex justify-between text-[10px] text-slate-400">
-                          <span>{item.low}</span>
-                          <span>{item.high}</span>
-                        </div>
+              <div className="space-y-5 mt-4 pt-4 border-t border-sky-100">
+                {[
+                  { key: "sleep", label: "昨日の睡眠", low: "寝不足", high: "熟睡" },
+                  { key: "joint", label: "関節の怪我・違和感", low: "痛みあり", high: "快適" },
+                  { key: "focus", label: "疲労感・集中力", low: "疲労大", high: "冴えている" },
+                  { key: "nutrition", label: "栄養状態", low: "不足気味", high: "十分" },
+                ].map((item) => {
+                  const val = condition[item.key as keyof Condition];
+                  return (
+                    <div key={item.key} className="space-y-2">
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="font-semibold text-slate-700">{item.label}</span>
+                        <span className="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full">
+                          {val} / 5
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                      <input
+                        type="range"
+                        min={1}
+                        max={5}
+                        step={1}
+                        value={val}
+                        onChange={(e) =>
+                          setCondition({ ...condition, [item.key]: Number(e.target.value) })
+                        }
+                        className="w-full h-2.5 bg-sky-100 rounded-full appearance-none cursor-pointer accent-sky-500"
+                      />
+                      <div className="flex justify-between text-[10px] text-slate-400">
+                        <span>{item.low}</span>
+                        <span>{item.high}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <button
